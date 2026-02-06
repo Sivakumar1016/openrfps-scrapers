@@ -1,0 +1,23 @@
+#!/usr/bin/env coffee
+
+program = require 'commander'
+fs = require 'fs'
+colors = require 'colors'
+_ = require 'underscore'
+
+PRINT_MAX = 3
+
+program
+  .option('-s, --skipsave', "Don't cache results to .json file")
+  .option('-l, --limit <n>', 'Stop after processing <n> results', parseInt)
+  .parse(process.argv)
+
+program.force = true
+
+require('./utils/run_scraper') program, (parsedJson) ->
+
+  return unless parsedJson
+  console.log JSON.stringify(_.first(parsedJson, PRINT_MAX), null, 2)
+
+  if parsedJson.length > PRINT_MAX
+    console.log "#{parsedJson.length - PRINT_MAX} RFPs not printed for length considerations".yellow
